@@ -17,6 +17,7 @@ esac || {
 }
 echo "bundle.sh: version=$version"
 
+. scripts/clt-sdk.sh
 swift build -c release
 app=dist/LaunchpadLite.app
 rm -rf "$app"
