@@ -1,12 +1,15 @@
 import AppKit
 import ServiceManagement
+import Sparkle
 
-/// メニューバーのアイコンとメニュー。ログイン時起動の切り替え・設定・終了を置く。
+/// メニューバーのアイコンとメニュー。ログイン時起動の切り替え・設定・更新の確認・終了を置く。
 @MainActor
 final class MenuBar: NSObject, NSMenuDelegate {
   private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
   private let loginItem = NSMenuItem(
     title: "ログイン時に起動", action: #selector(toggleLoginItem(_:)), keyEquivalent: "")
+
+  private let updater = makeUpdaterController()
 
   override init() {
     super.init()
@@ -20,6 +23,12 @@ final class MenuBar: NSObject, NSMenuDelegate {
       title: "設定…", action: #selector(openSettings(_:)), keyEquivalent: ",")
     settingsItem.target = self
     menu.addItem(settingsItem)
+    // 更新の対象でない版では target が無く、項目は選べない。
+    let updateItem = NSMenuItem(
+      title: "アップデートを確認…",
+      action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "")
+    updateItem.target = updater
+    menu.addItem(updateItem)
     menu.addItem(.separator())
     let quitItem = NSMenuItem(
       title: "LaunchpadLite を終了", action: #selector(NSApplication.terminate(_:)),
