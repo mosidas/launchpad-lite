@@ -1,4 +1,4 @@
-# GitHub Actions の uses: に固定したコミット SHA の更新 PR を Dependabot に作らせる設定。
+# GitHub Actions の uses: に固定したコミット SHA と SwiftPM の依存の更新 PR を Dependabot に作らせる設定。
 # 選択肢の一覧: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2
@@ -8,5 +8,11 @@ updates:
     schedule:
       interval: "weekly"
     # 公開から 7 日たった版だけを取り込む。悪意のある版が公開された直後に、無人でリリースまで進むのを避けるため
+    cooldown:
+      default-days: 7
+  - package-ecosystem: "swift"
+    directory: "/"
+    schedule:
+      interval: "weekly"
     cooldown:
       default-days: 7

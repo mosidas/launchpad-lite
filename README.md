@@ -19,8 +19,10 @@ Raycast の代わりに使う、最小限の macOS ランチャー。
 
 1. [Releases](https://github.com/mosidas/launchpad-lite/releases) から `LaunchpadLite-<バージョン>.zip` をダウンロードして展開する。
 2. `LaunchpadLite.app` を `/Applications` へ移す。
-3. 配布物はアドホック署名だけで公証していないため、初回の起動は Gatekeeper に止められる。ターミナルで `xattr -dr com.apple.quarantine /Applications/LaunchpadLite.app` を実行し、隔離属性を外す。
+3. 配布物は公証していないため、初回の起動は Gatekeeper に止められる。ターミナルで `xattr -dr com.apple.quarantine /Applications/LaunchpadLite.app` を実行し、隔離属性を外す。
 4. `LaunchpadLite.app` を開く。
+
+新しい版が出ると、更新の画面が表示される。すぐに確かめるときは、メニューバーのアイコンのメニューから「アップデートを確認…」を選ぶ。
 
 ### ソースからビルドする
 
@@ -45,9 +47,9 @@ LaunchpadLite は Dock に出ず、メニューバーにアイコンが出る。
 scripts/test.sh
 ```
 
-- 再ビルドするとアドホック署名が変わり、アクセシビリティと画面収録の許可が無効になる。システム設定の一覧から LaunchpadLite を一度削除して追加し直す。
+- 手元のビルドはアドホック署名なので、再ビルドすると署名が変わり、アクセシビリティと画面収録の許可が無効になる。システム設定の一覧から LaunchpadLite を一度削除して追加し直す。
 - `swift run` で動かすと、権限は実行したターミナルに付く。「ログイン時に起動」の切り替えはエラーになる。
 
 ## ライセンス
 
-[MIT License](LICENSE)
+[MIT License](LICENSE)。アプリは [Sparkle](https://github.com/sparkle-project/Sparkle)(MIT License)を同梱する。著作権表示は LaunchpadLite.app/Contents/Resources/Sparkle-LICENSE にある。

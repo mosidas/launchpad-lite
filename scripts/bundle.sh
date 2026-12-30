@@ -1,5 +1,5 @@
 #!/bin/sh
-# release ビルドを dist/LaunchpadLite.app にまとめ、アドホック署名する。
+# release ビルドを dist/LaunchpadLite.app にまとめ、scripts/sign.sh で署名する。
 # 第 1 引数でバージョン(`v1.2.3` か `1.2.3`)を受け取る。省略時は 0.0.0。
 set -eu
 cd "$(dirname "$0")/.."
@@ -21,8 +21,16 @@ echo "bundle.sh: version=$version"
 swift build -c release
 app=dist/LaunchpadLite.app
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
-cp "$(swift build -c release --show-bin-path)/LaunchpadLite" "$app/Contents/MacOS/LaunchpadLite"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks"
+bin=$(swift build -c release --show-bin-path)
+cp "$bin/LaunchpadLite" "$app/Contents/MacOS/LaunchpadLite"
+# ditto は framework の中のシンボリックリンクを保つ。XPCServices はサンドボックスのアプリだけが使うので外す。
+ditto "$bin/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
+rm -rf "$app/Contents/Frameworks/Sparkle.framework/XPCServices" "$app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
+
+# Sparkle(MIT)の著作権表示を配布物に入れる。
+mkdir -p "$app/Contents/Resources"
+cp .build/artifacts/sparkle/Sparkle/LICENSE "$app/Contents/Resources/Sparkle-LICENSE"
 
 # Resources/AppIcon.png から AppIcon.icns を作る。
 tmp=$(mktemp -d)
@@ -35,7 +43,6 @@ for size in 16 32 128 256 512; do
   double=$((size * 2))
   sips -z "$double" "$double" "$tmp/icon-1024.png" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
-mkdir -p "$app/Contents/Resources"
 iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
 
 cat > "$app/Contents/Info.plist" <<PLIST
@@ -64,7 +71,13 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <true/>
   <key>LSMinimumSystemVersion</key>
   <string>14.0</string>
+  <key>SUFeedURL</key>
+  <string>https://github.com/mosidas/launchpad-lite/releases/latest/download/appcast.xml</string>
+  <key>SUPublicEDKey</key>
+  <string>fE7qdng31zfv75IC2Bcfy8/oIsS0inoaqtegkIkjIQg=</string>
+  <key>SUEnableAutomaticChecks</key>
+  <true/>
 </dict>
 </plist>
 PLIST
-codesign --force --sign - "$app"
+scripts/sign.sh "$app"
